@@ -107,7 +107,7 @@ CREATE USER IF NOT EXISTS GITHUB_CI_PR
   WORKLOAD_IDENTITY = (
     TYPE = OIDC
     ISSUER = 'https://token.actions.githubusercontent.com'
-    SUBJECT = 'repo:<owner>/<repo>:pull_request'
+    SUBJECT = 'repo:hksahil/dd-cicd-project:pull_request'
   );
 GRANT ROLE ANALYTICS_CI TO USER GITHUB_CI_PR;
 
@@ -118,7 +118,7 @@ CREATE USER IF NOT EXISTS GITHUB_CI_DEPLOY
   WORKLOAD_IDENTITY = (
     TYPE = OIDC
     ISSUER = 'https://token.actions.githubusercontent.com'
-    SUBJECT = 'repo:<owner>/<repo>:ref:refs/heads/main'
+    SUBJECT = 'repo:hksahil/dd-cicd-project:ref:refs/heads/main'
   );
 GRANT ROLE ANALYTICS_DEPLOYER TO USER GITHUB_CI_DEPLOY;
 

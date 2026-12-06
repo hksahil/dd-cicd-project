@@ -1,0 +1,5 @@
+-- Every order must belong to a known customer.
+SELECT o.ORDER_ID, o.CUSTOMER_ID
+FROM <% db %>.STAGING.STG_ORDERS o
+LEFT JOIN <% db %>.STAGING.STG_CUSTOMERS c ON c.CUSTOMER_ID = o.CUSTOMER_ID
+WHERE c.CUSTOMER_ID IS NULL

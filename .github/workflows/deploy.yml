@@ -1,0 +1,41 @@
+name: Deploy to production
+
+# Runs when a pull request is merged into main (a push to main).
+# Deploys the same SQL to the production database ANALYTICS, then runs
+# the same tests as a smoke check.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false   # never cancel a production deploy halfway
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      PROD_DB: ANALYTICS
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Snowflake CLI and sign in with OIDC
+        uses: snowflakedb/snowflake-actions@v3
+        with:
+          use-oidc: true
+          cli-version: "3.16"
+
+      - name: Deploy SQL to production
+        run: bash scripts/deploy.sh "${PROD_DB}"
+
+      - name: Smoke test production
+        run: bash scripts/run_tests.sh "${PROD_DB}"

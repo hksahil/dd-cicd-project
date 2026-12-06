@@ -1,0 +1,53 @@
+name: CI - build and test in a clone
+
+# Runs on every pull request into main.
+# Builds the analytics layer in a throwaway database that holds a
+# zero-copy clone of production raw data, runs the data tests, then
+# drops the database. Make this check required in branch protection.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write     # lets the job get a GitHub OIDC token for Snowflake
+  contents: read
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      CI_DB: ANALYTICS_PR_${{ github.event.pull_request.number }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Snowflake CLI and sign in with OIDC
+        uses: snowflakedb/snowflake-actions@v3
+        with:
+          use-oidc: true
+          cli-version: "3.16"
+
+      - name: Test the connection
+        run: snow connection test -x
+
+      - name: Create the PR database (zero-copy clone of raw data)
+        run: |
+          snow sql -x -q "CREATE OR REPLACE DATABASE ${CI_DB} COMMENT = 'CI for PR #${{ github.event.pull_request.number }}'"
+          snow sql -x -q "CREATE SCHEMA ${CI_DB}.RAW CLONE ANALYTICS.RAW"
+
+      - name: Deploy SQL to the PR database
+        run: bash scripts/deploy.sh "${CI_DB}"
+
+      - name: Run data tests
+        run: bash scripts/run_tests.sh "${CI_DB}"
+
+      - name: Drop the PR database
+        if: always()
+        run: snow sql -x -q "DROP DATABASE IF EXISTS ${CI_DB}"

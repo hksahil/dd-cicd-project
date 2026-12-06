@@ -1,7 +1,7 @@
 /* =====================================================================
    00_one_time_setup.sql
    Run ONCE, by hand, in a Snowsight worksheet as ACCOUNTADMIN.
-   CI never runs this file.
+   CI never runs this file. 
 
    Creates:
      CI_WH                 XSMALL warehouse for CI and deploys

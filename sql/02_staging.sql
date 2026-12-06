@@ -18,5 +18,5 @@ SELECT
   AMOUNT
 FROM <% db %>.RAW.ORDERS
 WHERE CUSTOMER_ID IS NOT NULL          -- drop orders with no customer
-  AND AMOUNT >= 0                      -- drop impossible amounts
-QUALIFY ROW_NUMBER() OVER (PARTITION BY ORDER_ID ORDER BY ORDER_TS DESC) = 1;  -- remove duplicate loads
+  AND AMOUNT >= 0   ;                   -- drop impossible amounts
+-- QUALIFY ROW_NUMBER() OVER (PARTITION BY ORDER_ID ORDER BY ORDER_TS DESC) = 1;  -- remove duplicate loads
